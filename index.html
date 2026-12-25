@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en" data-lighting="warm">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#030306" />
+  <title>AR Holiday Tree Lab — Engineered By Ketaki</title>
+  <meta
+    name="description"
+    content="Place a 3D Holiday Tree in your room using Augmented Reality (WebXR, Scene Viewer, AR Quick Look). Customize lighting, scale, and orbit before anchoring in your space."
+  />
+
+  <!-- Open Graph / Social Preview -->
+  <meta property="og:title" content="AR Holiday Tree Lab" />
+  <meta property="og:description" content="Place a 3D Holiday Tree in your room with AR — happy holidays &amp; New Year 2027!" />
+  <meta property="og:type" content="website" />
+
+  <!-- Fonts (with clean system fallbacks) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Google model-viewer CDN -->
+  <script
+    type="module"
+    src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"
+  ></script>
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Subtle ambient snow / sparkle canvas -->
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+
+  <!-- Soft radial ambient lighting layer -->
+  <div class="ambient-glow ambient-glow--top" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-glow--side" aria-hidden="true"></div>
+
+  <div class="page-shell">
+    <!-- Top Bar / Mode Toggle & Share -->
+    <div class="top-bar">
+      <div class="brand-pill">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>AR Holiday Tree Lab</span>
+      </div>
+
+      <button type="button" class="share-btn" id="share-btn" aria-label="Share this AR experience">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8" />
+          <polyline points="16 6 12 2 8 6" />
+          <line x1="12" y1="2" x2="12" y2="15" />
+        </svg>
+        <span class="share-btn-label">Share</span>
+      </button>
+    </div>
+
+    <!-- Header -->
+    <header class="hero-header">
+      <p class="mode-banner">
+        HOLIDAY EDITION • INTERACTIVE 3D &amp; AR
+      </p>
+      <h1 class="hero-title">Place a 3D Holiday Tree in Your Room</h1>
+      <p class="hero-subtitle">
+        Powered by AR — happy holidays &amp; New Year 2027!
+      </p>
+    </header>
+
+    <main>
+      <!-- Hero model-viewer Container -->
+      <section class="viewer-card" aria-label="3D Holiday Tree AR Viewer">
+        <div class="viewer-frame">
+          <model-viewer
+            id="tree-viewer"
+            src="./models/tree.glb"
+            ios-src="./models/tree.usdz"
+            alt="Interactive 3D holiday tree with warm festive lights and ornaments"
+            loading="eager"
+            ar
+            ar-modes="webxr scene-viewer quick-look"
+            camera-controls
+            auto-rotate
+            shadow-intensity="1"
+            environment-image="neutral"
+            exposure="1.15"
+            touch-action="pan-y"
+            ar-scale="auto"
+          >
+            <!-- Custom AR Button -->
+            <button slot="ar-button" id="ar-button" class="ar-button" type="button">
+              <span class="ar-button-icon" aria-hidden="true">🎄</span>
+              <span>View in Your Living Room (AR)</span>
+            </button>
+
+            <!-- Styled Loading Progress Overlay (ideal for ~19MB GLB on mobile) -->
+            <div slot="progress-bar" class="progress-bar" id="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Loading 3D holiday tree">
+              <div class="progress-panel">
+                <div class="progress-meta">
+                  <span class="progress-label">Loading 3D tree…</span>
+                  <span class="progress-percent" id="progress-percent">0%</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-bar-fill" id="progress-bar-fill"></div>
+                </div>
+              </div>
+            </div>
+          </model-viewer>
+
+          <!-- Fallback / Placeholder Overlay (sibling of model-viewer so Shadow DOM does not hide it) -->
+          <div class="model-fallback" id="model-fallback" hidden>
+            <div class="fallback-visual" aria-hidden="true">
+              <svg class="fallback-tree" viewBox="0 0 180 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="90" cy="186" rx="46" ry="9" fill="rgba(0,0,0,0.45)" />
+                <rect x="78" y="158" width="24" height="28" rx="4" fill="#6B4423" />
+                <path d="M90 88L32 162H148L90 88Z" fill="url(#treeGradBottom)" />
+                <path d="M90 58L42 126H138L90 58Z" fill="url(#treeGradMid)" />
+                <path d="M90 28L54 90H126L90 28Z" fill="url(#treeGradTop)" />
+                <path d="M62 76C78 88 102 88 118 76" stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round" opacity="0.85" />
+                <path d="M52 112C76 128 104 128 128 112" stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round" opacity="0.75" />
+                <path d="M44 148C74 166 106 166 136 148" stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round" opacity="0.65" />
+                <circle cx="76" cy="68" r="4" fill="#FDE68A" />
+                <circle cx="104" cy="72" r="3.5" fill="#F59E0B" />
+                <circle cx="68" cy="108" r="4.5" fill="#FBBF24" />
+                <circle cx="94" cy="104" r="3.5" fill="#34D399" />
+                <circle cx="114" cy="112" r="4" fill="#FDE68A" />
+                <circle cx="58" cy="144" r="4.5" fill="#F59E0B" />
+                <circle cx="88" cy="148" r="5" fill="#FDE68A" />
+                <circle cx="122" cy="142" r="4.5" fill="#34D399" />
+                <path d="M90 8L94.8 18.2L106 19.6L97.8 27.4L99.9 38.4L90 33L80.1 38.4L82.2 27.4L74 19.6L85.2 18.2L90 8Z" fill="#FBBF24" />
+                <defs>
+                  <linearGradient id="treeGradTop" x1="90" y1="28" x2="90" y2="90" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#34D399" />
+                    <stop offset="1" stop-color="#047857" />
+                  </linearGradient>
+                  <linearGradient id="treeGradMid" x1="90" y1="58" x2="90" y2="126" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#10B981" />
+                    <stop offset="1" stop-color="#065F46" />
+                  </linearGradient>
+                  <linearGradient id="treeGradBottom" x1="90" y1="88" x2="90" y2="162" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#059669" />
+                    <stop offset="1" stop-color="#064E3B" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div class="fallback-copy">
+              <p class="fallback-badge">3D Asset Pending</p>
+              <h2 class="fallback-title">Drop your 3D tree files to activate live preview</h2>
+              <p class="fallback-desc">
+                Add <code>./models/tree.glb</code> (Android &amp; web preview) and
+                <code>./models/tree.usdz</code> (iOS AR Quick Look) to this project.
+                Everything else is already wired for AR.
+              </p>
+            </div>
+          </div>
+
+          <!-- Subtle viewer hint badge -->
+          <div class="viewer-hint" aria-hidden="true">
+            <span>Drag to orbit</span>
+            <span class="hint-sep">•</span>
+            <span>Pinch to zoom</span>
+          </div>
+        </div>
+
+        <!-- Standalone Glassmorphic Control Bar -->
+        <div class="controls-bar" role="toolbar" aria-label="3D preview controls">
+          <div class="control-group control-group--actions">
+            <button
+              type="button"
+              class="ctrl-btn is-active"
+              id="toggle-rotate-btn"
+              aria-pressed="true"
+            >
+              <svg id="rotate-icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="6" y="5" width="4" height="14" rx="1" />
+                <rect x="14" y="5" width="4" height="14" rx="1" />
+              </svg>
+              <svg id="rotate-icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden>
+                <polygon points="7,5 19,12 7,19" />
+              </svg>
+              <span id="rotate-btn-label">Pause</span>
+            </button>
+
+            <button type="button" class="ctrl-btn" id="reset-view-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+              <span>Reset View</span>
+            </button>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">Lighting</span>
+            <div class="chip-row" role="group" aria-label="Lighting mood">
+              <button type="button" class="chip-btn is-active" data-lighting="warm" aria-pressed="true">
+                Warm Lamp
+              </button>
+              <button type="button" class="chip-btn" data-lighting="night" aria-pressed="false">
+                Cozy Night
+              </button>
+              <button type="button" class="chip-btn" data-lighting="studio" aria-pressed="false">
+                Bright Studio
+              </button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">Scale</span>
+            <div class="chip-row" role="group" aria-label="Preview tree scale">
+              <button type="button" class="chip-btn" data-scale="compact" aria-pressed="false">
+                Compact
+              </button>
+              <button type="button" class="chip-btn is-active" data-scale="standard" aria-pressed="true">
+                Standard
+              </button>
+              <button type="button" class="chip-btn" data-scale="tall" aria-pressed="false">
+                Tall
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- AR helper / status line -->
+        <p class="viewer-status" id="viewer-status" role="status" aria-live="polite">
+          Tap the button above on an AR-capable phone to anchor the tree in your room. Scale adjusts preview framing; AR matches your space.
+        </p>
+
+        <!-- Desktop Helper (shown only > 768px) -->
+        <aside class="desktop-helper" aria-label="Mobile AR handoff">
+          <div class="qr-box" id="qr-box" aria-label="QR code to open this page on your phone"></div>
+          <div class="desktop-helper-copy">
+            <p class="desktop-helper-title">Viewing on desktop?</p>
+            <p class="desktop-helper-text">
+              Open this link on your phone to place the tree in your room with AR.
+            </p>
+            <button type="button" class="copy-link-btn" id="copy-link-btn">
+              Copy Link
+            </button>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Prominent YouTube Short Engineering Breakdown Card -->
+      <section class="short-feature" aria-labelledby="short-feature-heading">
+        <a
+          class="short-feature-card"
+          href="https://youtube.com/shorts/tFMxFVhks5I"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <div class="short-feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 00.5 6.2 31.3 31.3 0 000 12a31.3 31.3 0 00.5 5.8 3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 002.1-2.1A31.3 31.3 0 0024 12a31.3 31.3 0 00-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z" />
+            </svg>
+          </div>
+          <div class="short-feature-copy">
+            <p class="short-feature-eyebrow">Engineered By Ketaki &bull; 60s YouTube Short</p>
+            <h2 id="short-feature-heading" class="short-feature-title">
+              How does your phone lock this tree onto your floor?
+            </h2>
+            <p class="short-feature-desc">
+              See the real-time SLAM, Depth Occlusion &amp; Light Estimation behind this AR tree.
+            </p>
+          </div>
+          <span class="short-feature-cta">
+            <span>Watch Short</span>
+            <span class="short-feature-arrow" aria-hidden="true">&rarr;</span>
+          </span>
+        </a>
+      </section>
+
+      <!-- Interactive "How AR Works" Explainer Strip -->
+      <section class="explainer-section" aria-labelledby="explainer-heading">
+        <div class="section-heading-row">
+          <h2 id="explainer-heading" class="section-title">How AR Works Under the Hood</h2>
+          <p class="section-sub">What your phone runs the instant you tap AR:</p>
+        </div>
+
+        <div class="explainer-grid">
+          <article class="explainer-card">
+            <div class="card-top">
+              <span class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 17l6-3 6 3 6-3" />
+                  <path d="M3 12l6-3 6 3 6-3" />
+                  <path d="M9 4l3-1.5L15 4" />
+                  <circle cx="12" cy="8" r="1.2" fill="currentColor" stroke="none" />
+                </svg>
+              </span>
+              <span class="card-step">01</span>
+            </div>
+            <h3 class="card-title">SLAM &amp; Plane Detection</h3>
+            <p class="card-desc">
+              Maps room landmarks in real time to lock onto flat floors and walls.
+            </p>
+          </article>
+
+          <article class="explainer-card">
+            <div class="card-top">
+              <span class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="5" width="11" height="14" rx="2" />
+                  <path d="M12 9h6a2 2 0 012 2v8a2 2 0 01-2 2h-6a2 2 0 01-2-2v-1" />
+                </svg>
+              </span>
+              <span class="card-step">02</span>
+            </div>
+            <h3 class="card-title">Depth Occlusion</h3>
+            <p class="card-desc">
+              Estimates pixel distance so the tree naturally sits behind your sofa.
+            </p>
+          </article>
+
+          <article class="explainer-card">
+            <div class="card-top">
+              <span class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77" />
+                </svg>
+              </span>
+              <span class="card-step">03</span>
+            </div>
+            <h3 class="card-title">Light Estimation</h3>
+            <p class="card-desc">
+              Samples ambient brightness to match your lamp glow and cast realistic shadows.
+            </p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="page-footer">
+      <p>
+        Built by Engineered By Ketaki &bull; 3D Model:
+        <a
+          href="https://sketchfab.com/3d-models/xmas-tree-cartoonish-stylized-9ae4764ab7924aa785f7682d1329bac8"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          &ldquo;Xmas Tree - Cartoonish &amp; Stylized.&rdquo; by raye on Sketchfab
+        </a>
+        (Free Standard License)
+      </p>
+    </footer>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
