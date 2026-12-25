@@ -414,6 +414,10 @@ model-viewer#tree-viewer {
   opacity: 0.8;
 }
 
+.guide-tip {
+  color: var(--accent-secondary-soft);
+}
+
 /* AR status toast / session confirmation badge */
 .ar-status-badge {
   position: absolute;
@@ -970,6 +974,189 @@ model-viewer#tree-viewer {
 .page-footer a:hover {
   color: var(--text-primary);
   text-decoration-color: var(--accent-secondary);
+}
+
+/* ==========================================================================
+   "Get Ready for AR" Prep Overlay
+   ========================================================================== */
+
+.ar-prep-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(3, 3, 6, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.ar-prep-overlay[hidden] {
+  display: none;
+}
+
+.ar-prep-card {
+  width: min(100%, 400px);
+  padding: 24px 20px 18px;
+  border-radius: var(--radius-xl);
+  background: rgba(10, 10, 16, 0.96);
+  border: 1px solid rgba(251, 191, 36, 0.38);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.82),
+    0 0 32px rgba(251, 191, 36, 0.12);
+  text-align: center;
+}
+
+.ar-prep-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 12px;
+  border-radius: 16px;
+  color: var(--accent-secondary);
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+}
+
+.ar-prep-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.ar-prep-title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ar-prep-text {
+  margin: 0 0 14px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.ar-prep-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  border-radius: var(--radius-md);
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: #d1fae5;
+  text-align: left;
+}
+
+.ar-prep-tip-badge {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(16, 185, 129, 0.22);
+  color: #6ee7b7;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-top: 1px;
+}
+
+.ar-prep-progress {
+  width: 100%;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.ar-prep-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: inherit;
+  background: #fbbf24;
+  transition: width 2s linear;
+}
+
+.ar-prep-countdown {
+  margin: 8px 0 14px;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.ar-prep-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ar-prep-btn-primary {
+  width: 100%;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: #fbbf24;
+  color: #030306;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 0 22px rgba(251, 191, 36, 0.25);
+  transition: filter 0.2s ease, transform 0.15s ease;
+}
+
+.ar-prep-btn-primary:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+
+.ar-prep-btn-secondary {
+  width: 100%;
+  padding: 9px 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.ar-prep-btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+}
+
+.ar-prep-checkbox {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.ar-prep-checkbox input {
+  accent-color: #fbbf24;
+}
+
+.ar-prep-btn-primary:focus-visible,
+.ar-prep-btn-secondary:focus-visible,
+.ar-prep-checkbox input:focus-visible {
+  outline: 2px solid var(--accent-secondary);
+  outline-offset: 2px;
 }
 
 /* ==========================================================================

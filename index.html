@@ -188,13 +188,15 @@
           <div class="ar-status-badge" id="ar-status-badge" role="status" aria-live="polite" hidden></div>
         </div>
 
-        <!-- Compact mobile AR guidance strip right below the AR button -->
+        <!-- Compact mobile AR guidance strip right below the viewer -->
         <p class="ar-guide-strip" aria-label="AR placement tips">
-          <span>Point camera at floor</span>
+          <span>Aim at floor or table</span>
           <span class="guide-dot" aria-hidden="true">&bull;</span>
-          <span>Drag to move</span>
+          <span>Wait 1s to lock</span>
           <span class="guide-dot" aria-hidden="true">&bull;</span>
-          <span>Pinch to resize</span>
+          <span>Drag to move, pinch to resize</span>
+          <span class="guide-dot" aria-hidden="true">&bull;</span>
+          <span class="guide-tip">Only see snow? Pinch out to see the tree</span>
         </p>
 
         <!-- Standalone Glassmorphic Control Bar -->
@@ -385,6 +387,49 @@
         (Free Standard License)
       </p>
     </footer>
+  </div>
+
+  <!-- "Get Ready for AR" Prep Overlay (intercepts first AR tap) -->
+  <div class="ar-prep-overlay" id="ar-prep-overlay" role="dialog" aria-modal="true" aria-labelledby="ar-prep-title" hidden>
+    <div class="ar-prep-card">
+      <div class="ar-prep-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="8" y="2.5" width="8" height="12" rx="1.8" />
+          <path d="M12 14.5v3" />
+          <path d="M9.5 16l2.5 2 2.5-2" />
+          <ellipse cx="12" cy="20" rx="7" ry="2.2" />
+        </svg>
+      </div>
+
+      <h2 id="ar-prep-title" class="ar-prep-title">Aim at a flat surface first</h2>
+      <p class="ar-prep-text">
+        Point your camera down at the floor, table, or chair before the tree locks in. Once placed, drag with 1 finger to move it or pinch to resize.
+      </p>
+
+      <div class="ar-prep-tip">
+        <span class="ar-prep-tip-badge">Tip</span>
+        <span>Only seeing snow? Pinch with two fingers to zoom out or step back so the full tree fits in view.</span>
+      </div>
+
+      <div class="ar-prep-progress" aria-hidden="true">
+        <div class="ar-prep-progress-fill" id="ar-prep-progress-fill"></div>
+      </div>
+      <p class="ar-prep-countdown" id="ar-prep-countdown">Launching AR in 2s…</p>
+
+      <div class="ar-prep-actions">
+        <button type="button" class="ar-prep-btn-primary" id="ar-prep-go-btn">
+          I'm ready — Open AR
+        </button>
+        <button type="button" class="ar-prep-btn-secondary" id="ar-prep-cancel-btn">
+          Cancel
+        </button>
+      </div>
+
+      <label class="ar-prep-checkbox">
+        <input type="checkbox" id="ar-prep-dont-show" />
+        <span>Don't show again</span>
+      </label>
+    </div>
   </div>
 
   <script type="module" src="./app.js"></script>

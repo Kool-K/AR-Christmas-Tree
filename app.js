@@ -369,15 +369,177 @@ function initModelViewer() {
   });
 
   if (arButton) {
-    arButton.addEventListener('click', () => {
-      if (fallback.hidden === false && statusEl) {
-        statusEl.textContent =
-          'Add ./models/tree.glb and ./models/tree.usdz first to launch live AR placement.';
-      } else {
-        showArBadge('Opening AR… point at a flat floor surface to place your tree.', { autoHideMs: 4500 });
-        if (statusEl) {
-          statusEl.textContent = 'Opening AR… point at a flat floor surface to place your tree.';
+    const prepOverlay = document.getElementById('ar-prep-overlay');
+    const prepFill = document.getElementById('ar-prep-progress-fill');
+    const prepCountdown = document.getElementById('ar-prep-countdown');
+    const prepGoBtn = document.getElementById('ar-prep-go-btn');
+    const prepCancelBtn = document.getElementById('ar-prep-cancel-btn');
+    const prepDontShow = document.getElementById('ar-prep-dont-show');
+
+    const SESSION_KEY = 'ar_prep_seen';
+    const STORAGE_KEY = 'ar_prep_skip';
+    let prepTimer = null;
+    let prepTick = null;
+    let bypassIntercept = false;
+
+    function shouldSkipPrep() {
+      try {
+        return (
+          window.localStorage.getItem(STORAGE_KEY) === '1' ||
+          window.sessionStorage.getItem(SESSION_KEY) === '1'
+        );
+      } catch {
+        return false;
+      }
+    }
+
+    function markPrepSeen() {
+      try {
+        window.sessionStorage.setItem(SESSION_KEY, '1');
+        if (prepDontShow && prepDontShow.checked) {
+          window.localStorage.setItem(STORAGE_KEY, '1');
         }
+      } catch {
+        // Ignore storage errors in private browsing
+      }
+    }
+
+    function clearPrepTimers() {
+      window.clearTimeout(prepTimer);
+      window.clearInterval(prepTick);
+      prepTimer = null;
+      prepTick = null;
+    }
+
+    function closePrepOverlay() {
+      clearPrepTimers();
+      if (prepOverlay) prepOverlay.hidden = true;
+      if (prepFill) {
+        prepFill.style.transition = 'none';
+        prepFill.style.width = '0%';
+      }
+    }
+
+    function launchAR(fromDirectTap = false) {
+      markPrepSeen();
+      showArBadge('Opening AR… point at a flat floor surface to place your tree.', { autoHideMs: 4500 });
+      if (statusEl) {
+        statusEl.textContent = 'Opening AR… point at a flat floor surface to place your tree.';
+      }
+
+      if (typeof viewer.activateAR === 'function') {
+        try {
+          const result = viewer.activateAR();
+          if (result && typeof result.then === 'function') {
+            result
+              .then(() => {
+                closePrepOverlay();
+              })
+              .catch(() => {
+                if (!fromDirectTap && prepCountdown) {
+                  prepCountdown.textContent = 'Tap "I\'m ready — Open AR" above to launch.';
+                } else {
+                  closePrepOverlay();
+                }
+              });
+          } else {
+            closePrepOverlay();
+          }
+        } catch {
+          if (!fromDirectTap && prepCountdown) {
+            prepCountdown.textContent = 'Tap "I\'m ready — Open AR" above to launch.';
+          } else {
+            closePrepOverlay();
+          }
+        }
+      } else {
+        closePrepOverlay();
+        bypassIntercept = true;
+        arButton.click();
+        bypassIntercept = false;
+      }
+    }
+
+    function openPrepOverlay() {
+      if (!prepOverlay) {
+        launchAR(true);
+        return;
+      }
+      clearPrepTimers();
+      prepOverlay.hidden = false;
+
+      if (prepFill) {
+        prepFill.style.transition = 'none';
+        prepFill.style.width = '0%';
+        void prepFill.offsetWidth;
+        prepFill.style.transition = 'width 2s linear';
+        prepFill.style.width = '100%';
+      }
+
+      let remaining = 2;
+      if (prepCountdown) prepCountdown.textContent = `Launching AR in ${remaining}s…`;
+      prepTick = window.setInterval(() => {
+        remaining -= 1;
+        if (remaining > 0 && prepCountdown) {
+          prepCountdown.textContent = `Launching AR in ${remaining}s…`;
+        } else {
+          window.clearInterval(prepTick);
+          prepTick = null;
+          if (prepCountdown) prepCountdown.textContent = 'Launching AR…';
+        }
+      }, 1000);
+
+      prepTimer = window.setTimeout(() => {
+        launchAR(false);
+      }, 2000);
+    }
+
+    arButton.addEventListener('click', (event) => {
+      if (bypassIntercept) return;
+
+      if (fallback.hidden === false) {
+        if (statusEl) {
+          statusEl.textContent =
+            'Add ./models/tree.glb and ./models/tree.usdz first to launch live AR placement.';
+        }
+        return;
+      }
+
+      if (!shouldSkipPrep() && prepOverlay) {
+        event.preventDefault();
+        event.stopPropagation();
+        openPrepOverlay();
+        return;
+      }
+
+      showArBadge('Opening AR… point at a flat floor surface to place your tree.', { autoHideMs: 4500 });
+      if (statusEl) {
+        statusEl.textContent = 'Opening AR… point at a flat floor surface to place your tree.';
+      }
+    }, true);
+
+    if (prepGoBtn) {
+      prepGoBtn.addEventListener('click', () => {
+        clearPrepTimers();
+        launchAR(true);
+      });
+    }
+
+    if (prepCancelBtn) {
+      prepCancelBtn.addEventListener('click', () => {
+        closePrepOverlay();
+      });
+    }
+
+    if (prepOverlay) {
+      prepOverlay.addEventListener('click', (event) => {
+        if (event.target === prepOverlay) closePrepOverlay();
+      });
+    }
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && prepOverlay && !prepOverlay.hidden) {
+        closePrepOverlay();
       }
     });
   }
