@@ -201,6 +201,7 @@ body {
 .ctrl-btn:focus-visible,
 .chip-btn:focus-visible,
 .copy-link-btn:focus-visible,
+.hero-short-link:focus-visible,
 .short-feature-card:focus-visible,
 .page-footer a:focus-visible {
   outline: 2px solid var(--accent-secondary);
@@ -240,6 +241,35 @@ body {
   line-height: 1.12;
   letter-spacing: -0.025em;
   color: var(--text-primary);
+}
+
+.hero-short-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent-secondary-soft);
+  background: rgba(255, 0, 51, 0.12);
+  border: 1px solid rgba(255, 59, 92, 0.34);
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.hero-short-link svg {
+  width: 15px;
+  height: 15px;
+  color: #ff3b5c;
+  flex-shrink: 0;
+}
+
+.hero-short-link:hover {
+  background: rgba(255, 0, 51, 0.2);
+  border-color: rgba(255, 59, 92, 0.6);
+  transform: translateY(-1px);
 }
 
 .hero-subtitle {
