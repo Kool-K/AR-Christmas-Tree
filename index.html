@@ -81,17 +81,25 @@
             loading="eager"
             ar
             ar-modes="webxr scene-viewer quick-look"
+            ar-scale="auto"
+            ar-placement="floor"
             camera-controls
+            camera-orbit="0deg 78deg auto"
+            min-camera-orbit="auto auto 1.2m"
             auto-rotate
             shadow-intensity="1"
             environment-image="neutral"
             exposure="1.15"
             touch-action="pan-y"
-            ar-scale="auto"
           >
-            <!-- Custom AR Button -->
+            <!-- Custom Solid Warm-Gold AR Button -->
             <button slot="ar-button" id="ar-button" class="ar-button" type="button">
-              <span class="ar-button-icon" aria-hidden="true">🎄</span>
+              <svg class="ar-button-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
+                <path d="M12 12l8-4.5" />
+                <path d="M12 12v9" />
+                <path d="M12 12L4 7.5" />
+              </svg>
               <span>View in Your Living Room (AR)</span>
             </button>
 
@@ -163,7 +171,19 @@
             <span class="hint-sep">•</span>
             <span>Pinch to zoom</span>
           </div>
+
+          <!-- WebXR / AR status toast badge -->
+          <div class="ar-status-badge" id="ar-status-badge" role="status" aria-live="polite" hidden></div>
         </div>
+
+        <!-- Compact mobile AR guidance strip right below the AR button -->
+        <p class="ar-guide-strip" aria-label="AR placement tips">
+          <span>Point camera at floor</span>
+          <span class="guide-dot" aria-hidden="true">&bull;</span>
+          <span>Drag to move</span>
+          <span class="guide-dot" aria-hidden="true">&bull;</span>
+          <span>Pinch to resize</span>
+        </p>
 
         <!-- Standalone Glassmorphic Control Bar -->
         <div class="controls-bar" role="toolbar" aria-label="3D preview controls">

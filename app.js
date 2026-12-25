@@ -101,7 +101,7 @@ function initViewerControls() {
 
   if (resetBtn) {
     resetBtn.addEventListener('click', () => {
-      viewer.cameraOrbit = 'auto auto auto';
+      viewer.cameraOrbit = '0deg 78deg auto';
       viewer.cameraTarget = 'auto auto auto';
       viewer.fieldOfView = 'auto';
       if (typeof viewer.resetTurntableRotation === 'function') {
@@ -276,11 +276,26 @@ function initModelViewer() {
   const progressFill = document.getElementById('progress-bar-fill');
   const progressPercent = document.getElementById('progress-percent');
   const statusEl = document.getElementById('viewer-status');
+  const arBadge = document.getElementById('ar-status-badge');
   const arButton = document.getElementById('ar-button');
 
   if (!viewer || !fallback) return;
 
   let loaded = false;
+  let badgeTimer = null;
+
+  function showArBadge(message, { anchored = false, autoHideMs = 0 } = {}) {
+    if (!arBadge) return;
+    window.clearTimeout(badgeTimer);
+    arBadge.textContent = message;
+    arBadge.classList.toggle('is-anchored', anchored);
+    arBadge.hidden = false;
+    if (autoHideMs > 0) {
+      badgeTimer = window.setTimeout(() => {
+        arBadge.hidden = true;
+      }, autoHideMs);
+    }
+  }
 
   function setProgress(fraction) {
     if (!progressBar || !progressFill || !progressPercent) return;
@@ -332,10 +347,24 @@ function initModelViewer() {
 
   viewer.addEventListener('ar-status', (event) => {
     const status = event.detail?.status;
-    if (!statusEl) return;
-    if (status === 'failed') {
-      statusEl.textContent =
-        'AR is not available in this browser. Try opening this link on iOS Safari or Android Chrome.';
+    if (status === 'session-started') {
+      showArBadge('Opening AR… point at a flat floor surface to place your tree.', { autoHideMs: 4500 });
+      if (statusEl) {
+        statusEl.textContent = 'Opening AR… point at a flat floor surface to place your tree.';
+      }
+    } else if (status === 'object-placed') {
+      showArBadge('✓ Tree anchored — drag with 1 finger to move', { anchored: true });
+      if (statusEl) {
+        statusEl.textContent = '✓ Tree anchored — drag with 1 finger to move, pinch to resize.';
+      }
+    } else if (status === 'not-presenting') {
+      if (arBadge) arBadge.hidden = true;
+    } else if (status === 'failed') {
+      showArBadge('AR unavailable in this browser', { autoHideMs: 4500 });
+      if (statusEl) {
+        statusEl.textContent =
+          'AR is not available in this browser. Try opening this link on iOS Safari or Android Chrome.';
+      }
     }
   });
 
@@ -344,6 +373,11 @@ function initModelViewer() {
       if (fallback.hidden === false && statusEl) {
         statusEl.textContent =
           'Add ./models/tree.glb and ./models/tree.usdz first to launch live AR placement.';
+      } else {
+        showArBadge('Opening AR… point at a flat floor surface to place your tree.', { autoHideMs: 4500 });
+        if (statusEl) {
+          statusEl.textContent = 'Opening AR… point at a flat floor surface to place your tree.';
+        }
       }
     });
   }
